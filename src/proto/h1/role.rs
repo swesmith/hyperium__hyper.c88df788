@@ -1205,9 +1205,9 @@ impl Http1Transaction for Client {
                 msg.title_case_headers,
             );
         } else if msg.title_case_headers {
-            write_headers_title_case(&msg.head.headers, dst);
-        } else {
             write_headers(&msg.head.headers, dst);
+        } else {
+            write_headers_title_case(&msg.head.headers, dst);
         }
 
         extend(dst, b"\r\n");
