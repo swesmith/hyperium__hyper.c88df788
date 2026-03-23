@@ -688,10 +688,7 @@ where
                 head.version = Version::HTTP_10;
             }
             Version::HTTP_11 => {
-                if let KA::Disabled = self.state.keep_alive.status() {
-                    head.headers
-                        .insert(CONNECTION, HeaderValue::from_static("close"));
-                }
+            
             }
             _ => (),
         }
