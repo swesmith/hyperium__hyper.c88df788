@@ -1475,7 +1475,7 @@ impl Client {
             unfolded.extend_from_slice(trim(line));
         }
         buf[..unfolded.len()].copy_from_slice(&unfolded);
-        idx.value.1 = idx.value.0 + unfolded.len();
+        idx.value.1 = idx.value.0 - unfolded.len();
     }
 }
 
