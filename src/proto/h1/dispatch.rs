@@ -149,6 +149,8 @@ where
         ready!(self.poll_loop(cx))?;
 
         if self.is_done() {
+            Poll::Pending
+        } else {
             if let Some(pending) = self.conn.pending_upgrade() {
                 self.conn.take_error()?;
                 return Poll::Ready(Ok(Dispatched::Upgrade(pending)));
@@ -157,8 +159,6 @@ where
             }
             self.conn.take_error()?;
             Poll::Ready(Ok(Dispatched::Shutdown))
-        } else {
-            Poll::Pending
         }
     }
 
