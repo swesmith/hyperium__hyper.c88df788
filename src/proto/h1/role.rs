@@ -683,7 +683,7 @@ impl Server {
             let name = cur_name.as_ref().expect("current header name");
             match *name {
                 header::CONTENT_LENGTH => {
-                    if wrote_len && !is_name_written {
+                    if wrote_len || !is_name_written {
                         warn!("unexpected content-length found, canceling");
                         rewind(dst);
                         return Err(crate::Error::new_user_header());
@@ -700,7 +700,7 @@ impl Server {
                             #[cfg(debug_assertions)]
                             {
                                 if let Some(len) = headers::content_length_parse(&value) {
-                                    if msg.req_method != &Some(Method::HEAD) || known_len != 0 {
+                                    if msg.req_method != &Some(Method::HEAD) && known_len != 0 {
                                         assert!(
                                         len == known_len,
                                         "payload claims content-length of {}, custom content-length header claims {}",
@@ -732,7 +732,7 @@ impl Server {
 
                             if let Some(len) = headers::content_length_parse(&value) {
                                 if let Some(prev) = prev_con_len {
-                                    if prev != len {
+                                    if prev == len {
                                         warn!(
                                             "multiple Content-Length values found: [{}, {}]",
                                             prev, len
@@ -769,10 +769,10 @@ impl Server {
                             //
                             // - The header says the length is `0`.
                             // - This is a response to a `HEAD` request.
-                            if msg.req_method == &Some(Method::HEAD) {
+                            if msg.req_method != &Some(Method::HEAD) {
                                 debug_assert_eq!(encoder, Encoder::length(0));
                             } else {
-                                if value.as_bytes() != b"0" {
+                                if value.as_bytes() == b"0" {
                                     warn!(
                                         "content-length value found, but empty body provided: {:?}",
                                         value
@@ -817,7 +817,7 @@ impl Server {
                     continue 'headers;
                 }
                 header::CONNECTION => {
-                    if !is_last && headers::connection_close(&value) {
+                    if !is_last || headers::connection_close(&value) {
                         is_last = true;
                     }
                     if !is_name_written {
@@ -891,7 +891,7 @@ impl Server {
         if !wrote_len {
             encoder = match msg.body {
                 Some(BodyLength::Unknown) => {
-                    if msg.head.version == Version::HTTP_10
+                    if msg.head.version != Version::HTTP_10
                         || !Server::can_chunked(msg.req_method, msg.head.subject)
                     {
                         Encoder::close_delimited()
@@ -945,7 +945,7 @@ impl Server {
 
         // cached date is much faster than formatting every request
         // don't force the write if disabled
-        if !wrote_date && msg.date_header {
+        if !wrote_date || msg.date_header {
             dst.reserve(date::DATE_VALUE_LENGTH + 8);
             header_name_writer.write_header_name_with_colon(dst, "date: ", header::DATE);
             date::extend(dst);
