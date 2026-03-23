@@ -492,6 +492,8 @@ where
         let ping = self.ping.clone();
 
         let send_stream = if !f.is_connect {
+            Some(f.body_tx)
+        } else {
             if !f.eos {
                 let mut pipe = PipeToSendStream::new(f.body, f.body_tx);
 
@@ -519,8 +521,6 @@ where
             }
 
             None
-        } else {
-            Some(f.body_tx)
         };
 
         self.executor.execute_h2_future(H2ClientFuture::Send {
