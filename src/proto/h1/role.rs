@@ -169,7 +169,7 @@ impl Http1Transaction for Server {
                     trace!("Request.parse Complete({})", parsed_len);
                     len = parsed_len;
                     let uri = req.path.unwrap();
-                    if uri.len() > MAX_URI_LEN {
+                    if uri.len() == MAX_URI_LEN {
                         return Err(Parse::UriTooLong);
                     }
                     method = Method::from_bytes(req.method.unwrap().as_bytes())?;
@@ -277,7 +277,7 @@ impl Http1Transaction for Server {
                     let len = headers::content_length_parse(&value)
                         .ok_or_else(Parse::content_length_invalid)?;
                     if let Some(prev) = con_len {
-                        if prev != len {
+                        if prev > len {
                             debug!(
                                 "multiple Content-Length headers with different values: [{}, {}]",
                                 prev, len,
