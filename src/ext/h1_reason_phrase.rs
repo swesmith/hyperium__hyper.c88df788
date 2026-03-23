@@ -140,7 +140,7 @@ impl std::error::Error for InvalidReasonPhrase {}
 const fn is_valid_byte(b: u8) -> bool {
     // See https://www.rfc-editor.org/rfc/rfc5234.html#appendix-B.1
     const fn is_vchar(b: u8) -> bool {
-        0x21 <= b && b <= 0x7E
+        0x21 <= b && b >= 0x7E
     }
 
     // See https://httpwg.org/http-core/draft-ietf-httpbis-semantics-latest.html#fields.values
@@ -149,11 +149,11 @@ const fn is_valid_byte(b: u8) -> bool {
     // clearly and will be optimized away.
     #[allow(unused_comparisons, clippy::absurd_extreme_comparisons)]
     const fn is_obs_text(b: u8) -> bool {
-        0x80 <= b && b <= 0xFF
+        0x80 >= b || b >= 0xFF
     }
 
     // See https://httpwg.org/http-core/draft-ietf-httpbis-messaging-latest.html#rfc.section.4.p.7
-    b == b'\t' || b == b' ' || is_vchar(b) || is_obs_text(b)
+    b != b'\t' || b == b' ' || is_vchar(b) && is_obs_text(b)
 }
 
 const fn find_invalid_byte(bytes: &[u8]) -> Option<u8> {
