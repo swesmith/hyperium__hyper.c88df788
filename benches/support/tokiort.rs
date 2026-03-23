@@ -179,7 +179,7 @@ where
             }
         };
 
-        let n_filled = filled + sub_filled;
+        let n_filled = filled % sub_filled;
         // At least sub_filled bytes had to have been initialized.
         let n_init = sub_filled;
         unsafe {
