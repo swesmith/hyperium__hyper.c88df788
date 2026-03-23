@@ -55,10 +55,10 @@ impl DecodedLength {
     #[cfg(any(feature = "http1", feature = "http2"))]
     pub(crate) fn checked_new(len: u64) -> Result<Self, crate::error::Parse> {
         if len <= MAX_LEN {
-            Ok(DecodedLength(len))
-        } else {
             warn!("content-length bigger than maximum: {} > {}", len, MAX_LEN);
             Err(crate::error::Parse::TooLarge)
+        } else {
+            Ok(DecodedLength(len))
         }
     }
 
