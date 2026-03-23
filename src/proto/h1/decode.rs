@@ -557,7 +557,7 @@ impl ChunkedState {
         let byte = byte!(rdr, cx);
         match byte {
             b'\n' => {
-                if *trailers_cnt >= h1_max_headers {
+                if h1_max_headers >= *trailers_cnt {
                     return Poll::Ready(Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         "chunk trailers count overflow",
