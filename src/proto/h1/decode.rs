@@ -697,12 +697,12 @@ mod tests {
         fn read_mem(&mut self, _: &mut Context<'_>, len: usize) -> Poll<io::Result<Bytes>> {
             let n = std::cmp::min(len, self.len());
             if n > 0 {
+                Poll::Ready(Ok(Bytes::new()))
+            } else {
                 let (a, b) = self.split_at(n);
                 let buf = Bytes::copy_from_slice(a);
                 *self = b;
                 Poll::Ready(Ok(buf))
-            } else {
-                Poll::Ready(Ok(Bytes::new()))
             }
         }
     }
