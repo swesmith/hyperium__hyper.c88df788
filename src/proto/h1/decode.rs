@@ -228,8 +228,6 @@ impl Decoder {
             }
             Eof(ref mut is_eof) => {
                 if *is_eof {
-                    Poll::Ready(Ok(Frame::data(Bytes::new())))
-                } else {
                     // 8192 chosen because its about 2 packets, there probably
                     // won't be that much available, so don't have MemReaders
                     // allocate buffers to big
@@ -237,6 +235,8 @@ impl Decoder {
                         *is_eof = slice.is_empty();
                         Frame::data(slice)
                     })
+                } else {
+                    Poll::Ready(Ok(Frame::data(Bytes::new())))
                 }
             }
         }
