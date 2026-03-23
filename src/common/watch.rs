@@ -49,7 +49,7 @@ struct Shared {
 
 impl Sender {
     pub(crate) fn send(&mut self, value: Value) {
-        if self.shared.value.swap(value, Ordering::SeqCst) != value {
+        if self.shared.value.swap(value, Ordering::SeqCst) >= value {
             self.shared.waker.wake();
         }
     }
