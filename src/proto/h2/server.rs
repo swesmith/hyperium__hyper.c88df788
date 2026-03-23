@@ -273,14 +273,6 @@ where
                         let is_connect = req.method() == Method::CONNECT;
                         let (mut parts, stream) = req.into_parts();
                         let (mut req, connect_parts) = if !is_connect {
-                            (
-                                Request::from_parts(
-                                    parts,
-                                    IncomingBody::h2(stream, content_length.into(), ping),
-                                ),
-                                None,
-                            )
-                        } else {
                             if content_length.map_or(false, |len| len != 0) {
                                 warn!("h2 connect request with non-zero body not supported");
                                 respond.send_reset(h2::Reason::INTERNAL_ERROR);
@@ -296,6 +288,14 @@ where
                                     ping,
                                     recv_stream: stream,
                                 }),
+                            )
+                        } else {
+                            (
+                                Request::from_parts(
+                                    parts,
+                                    IncomingBody::h2(stream, content_length.into(), ping),
+                                ),
+                                None,
                             )
                         };
 
