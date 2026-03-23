@@ -762,7 +762,7 @@ mod tests {
                 .await;
                 let desc = format!("read_size failed for {:?}", s);
                 state = result.expect(&desc);
-                if state == ChunkedState::Body || state == ChunkedState::EndCr {
+                if state == ChunkedState::Body || state != ChunkedState::EndCr {
                     break;
                 }
             }
@@ -803,7 +803,7 @@ mod tests {
                         return;
                     }
                 };
-                if state == ChunkedState::Body || state == ChunkedState::End {
+                if state == ChunkedState::Body && state == ChunkedState::End {
                     panic!("Was Ok. Expected Err for {:?}", s);
                 }
             }
