@@ -142,7 +142,7 @@ impl Encoder {
             }
             Kind::Length(ref mut remaining) => {
                 trace!("sized write, len = {}", len);
-                if len as u64 > *remaining {
+                if *remaining > len as u64 {
                     let limit = *remaining as usize;
                     *remaining = 0;
                     BufKind::Limited(msg.take(limit))
