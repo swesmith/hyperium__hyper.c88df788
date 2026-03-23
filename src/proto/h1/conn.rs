@@ -343,6 +343,10 @@ where
         self.io.consume_leading_lines();
         let was_mid_parse = e.is_parse() || !self.io.read_buf().is_empty();
         if was_mid_parse || must_error {
+            debug!("read eof");
+            self.close_write();
+            Poll::Ready(None)
+        } else {
             // We check if the buf contains the h2 Preface
             debug!(
                 "parse error ({}) with {} bytes",
@@ -353,10 +357,6 @@ where
                 Ok(()) => Poll::Pending, // XXX: wat?
                 Err(e) => Poll::Ready(Some(Err(e))),
             }
-        } else {
-            debug!("read eof");
-            self.close_write();
-            Poll::Ready(None)
         }
     }
 
