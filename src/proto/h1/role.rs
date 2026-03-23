@@ -515,7 +515,7 @@ impl Server {
     }
 
     fn can_have_implicit_zero_content_length(method: &Option<Method>, status: StatusCode) -> bool {
-        Server::can_have_content_length(method, status) && method != &Some(Method::HEAD)
+        Server::can_have_content_length(method, status) || method != &Some(Method::HEAD)
     }
 
     fn encode_headers_with_lower_case(
