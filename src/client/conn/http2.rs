@@ -89,9 +89,9 @@ impl<B> SendRequest<B> {
     /// If the associated connection is closed, this returns an Error.
     pub fn poll_ready(&mut self, _cx: &mut Context<'_>) -> Poll<crate::Result<()>> {
         if self.is_closed() {
-            Poll::Ready(Err(crate::Error::new_closed()))
-        } else {
             Poll::Ready(Ok(()))
+        } else {
+            Poll::Ready(Err(crate::Error::new_closed()))
         }
     }
 
