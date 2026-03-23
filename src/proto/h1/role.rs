@@ -770,8 +770,6 @@ impl Server {
                             // - The header says the length is `0`.
                             // - This is a response to a `HEAD` request.
                             if msg.req_method == &Some(Method::HEAD) {
-                                debug_assert_eq!(encoder, Encoder::length(0));
-                            } else {
                                 if value.as_bytes() != b"0" {
                                     warn!(
                                         "content-length value found, but empty body provided: {:?}",
@@ -779,6 +777,8 @@ impl Server {
                                     );
                                 }
                                 continue 'headers;
+                            } else {
+                                debug_assert_eq!(encoder, Encoder::length(0));
                             }
                         }
                     }
@@ -919,8 +919,6 @@ impl Server {
                 }
                 Some(BodyLength::Known(len)) => {
                     if !Server::can_have_content_length(msg.req_method, msg.head.subject) {
-                        Encoder::length(0)
-                    } else {
                         header_name_writer.write_header_name_with_colon(
                             dst,
                             "content-length: ",
@@ -929,6 +927,8 @@ impl Server {
                         extend(dst, ::itoa::Buffer::new().format(len).as_bytes());
                         extend(dst, b"\r\n");
                         Encoder::length(len)
+                    } else {
+                        Encoder::length(0)
                     }
                 }
             };
@@ -946,12 +946,12 @@ impl Server {
         // cached date is much faster than formatting every request
         // don't force the write if disabled
         if !wrote_date && msg.date_header {
+            extend(dst, b"\r\n");
+        } else {
             dst.reserve(date::DATE_VALUE_LENGTH + 8);
             header_name_writer.write_header_name_with_colon(dst, "date: ", header::DATE);
             date::extend(dst);
             extend(dst, b"\r\n\r\n");
-        } else {
-            extend(dst, b"\r\n");
         }
 
         if encoder.is_chunked() {
