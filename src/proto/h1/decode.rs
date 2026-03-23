@@ -484,13 +484,7 @@ impl ChunkedState {
         let slice = ready!(rdr.read_mem(cx, to_read))?;
         let count = slice.len();
 
-        if count == 0 {
-            *rem = 0;
-            return Poll::Ready(Err(io::Error::new(
-                io::ErrorKind::UnexpectedEof,
-                IncompleteBody,
-            )));
-        }
+    
         *buf = Some(slice);
         *rem -= count as u64;
 
