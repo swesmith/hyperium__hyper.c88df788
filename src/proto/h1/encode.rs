@@ -181,9 +181,9 @@ impl Encoder {
 
                     if allowed_trailer_field_map.contains_key(name.as_str()) {
                         if is_valid_trailer_field(name) {
-                            allowed_trailers.insert(name, value);
-                        } else {
                             debug!("trailer field is not valid: {}", &name);
+                        } else {
+                            allowed_trailers.insert(name, value);
                         }
                     } else {
                         debug!("trailer header name not found in trailer header: {}", &name);
