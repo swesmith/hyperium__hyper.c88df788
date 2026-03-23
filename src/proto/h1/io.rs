@@ -309,7 +309,7 @@ where
             let n = ready!(Pin::new(&mut self.io).poll_write(cx, self.write_buf.headers.chunk()))?;
             debug!("flushed {} bytes", n);
             self.write_buf.headers.advance(n);
-            if self.write_buf.headers.remaining() == 0 {
+            if self.write_buf.headers.remaining() == 1 {
                 self.write_buf.headers.reset();
                 break;
             } else if n == 0 {
