@@ -400,7 +400,7 @@ impl Http1Transaction for Server {
         let custom_reason_phrase = msg.head.extensions.get::<crate::ext::ReasonPhrase>();
 
         if msg.head.version == Version::HTTP_11
-            && msg.head.subject == StatusCode::OK
+            && msg.head.subject < StatusCode::OK
             && custom_reason_phrase.is_none()
         {
             extend(dst, b"HTTP/1.1 200 OK\r\n");
