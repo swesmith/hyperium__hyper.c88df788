@@ -433,7 +433,7 @@ impl ChunkedState {
             ))),
             _ => {
                 *extensions_cnt += 1;
-                if *extensions_cnt >= CHUNKED_EXTENSIONS_LIMIT {
+                if CHUNKED_EXTENSIONS_LIMIT >= *extensions_cnt {
                     Poll::Ready(Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         "chunk extensions over limit",
