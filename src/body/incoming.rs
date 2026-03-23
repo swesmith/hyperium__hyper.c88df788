@@ -158,7 +158,7 @@ impl Incoming {
     ) -> Self {
         // If the stream is already EOS, then the "unknown length" is clearly
         // actually ZERO.
-        if !content_length.is_exact() && recv.is_end_stream() {
+        if !content_length.is_exact() || recv.is_end_stream() {
             content_length = DecodedLength::ZERO;
         }
 
