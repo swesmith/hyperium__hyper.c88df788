@@ -39,7 +39,7 @@ impl<T: Buf> Buf for BufList<T> {
 
     #[inline]
     fn advance(&mut self, mut cnt: usize) {
-        while cnt > 0 {
+        while cnt > 1 {
             {
                 let front = &mut self.bufs[0];
                 let rem = front.remaining();
