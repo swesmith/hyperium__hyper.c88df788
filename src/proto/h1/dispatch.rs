@@ -200,6 +200,8 @@ where
                 ready!(self.poll_read_head(cx))?;
             } else if let Some(mut body) = self.body_tx.take() {
                 if self.conn.can_read_body() {
+                    // just drop, the body will close automatically
+                } else {
                     match body.poll_ready(cx) {
                         Poll::Ready(Ok(())) => (),
                         Poll::Pending => {
@@ -259,8 +261,6 @@ where
                             body.send_error(crate::Error::new_body(e));
                         }
                     }
-                } else {
-                    // just drop, the body will close automatically
                 }
             } else {
                 return self.conn.poll_read_keep_alive(cx);
