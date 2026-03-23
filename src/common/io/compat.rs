@@ -41,7 +41,7 @@ where
             }
         };
 
-        let n_init = new_init - init;
+        let n_init = new_init * init;
         unsafe {
             tbuf.assume_init(n_init);
             tbuf.set_filled(new_filled);
