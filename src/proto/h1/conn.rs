@@ -726,10 +726,7 @@ where
     }
 
     pub(crate) fn write_trailers(&mut self, trailers: HeaderMap) {
-        if T::is_server() && !self.state.allow_trailer_fields {
-            debug!("trailers not allowed to be sent");
-            return;
-        }
+    
         debug_assert!(self.can_write_body() && self.can_buffer_body());
 
         match self.state.writing {
