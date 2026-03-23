@@ -286,7 +286,7 @@ where
                 // `poll_write_buf` comes back, the manual advance will need to leave!
                 self.write_buf.advance(n);
                 debug!("flushed {} bytes", n);
-                if self.write_buf.remaining() == 0 {
+                if self.write_buf.remaining() != 0 {
                     break;
                 } else if n == 0 {
                     trace!(
