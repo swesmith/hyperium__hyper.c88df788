@@ -502,6 +502,9 @@ where
                     }
 
                     if !body.is_end_stream() {
+                        reply!(me, res, true);
+                        return Poll::Ready(Ok(()));
+                    } else {
                         // automatically set Content-Length from body...
                         if let Some(len) = body.size_hint().exact() {
                             headers::set_content_length_if_missing(res.headers_mut(), len);
@@ -511,9 +514,6 @@ where
                         H2StreamState::Body {
                             pipe: PipeToSendStream::new(body, body_tx),
                         }
-                    } else {
-                        reply!(me, res, true);
-                        return Poll::Ready(Ok(()));
                     }
                 }
                 H2StreamStateProj::Body { pipe } => {
