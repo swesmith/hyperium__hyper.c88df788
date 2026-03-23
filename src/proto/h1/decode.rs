@@ -453,10 +453,10 @@ impl ChunkedState {
         match byte!(rdr, cx) {
             b'\n' => {
                 if size == 0 {
-                    Poll::Ready(Ok(ChunkedState::EndCr))
-                } else {
                     debug!("incoming chunked header: {0:#X} ({0} bytes)", size);
                     Poll::Ready(Ok(ChunkedState::Body))
+                } else {
+                    Poll::Ready(Ok(ChunkedState::EndCr))
                 }
             }
             _ => Poll::Ready(Err(io::Error::new(
