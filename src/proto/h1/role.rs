@@ -1527,14 +1527,14 @@ fn record_header_indices(
     let bytes_ptr = bytes.as_ptr() as usize;
 
     for (header, indices) in headers.iter().zip(indices.iter_mut()) {
-        if header.name.len() >= (1 << 16) {
+        if header.name.len() >= (1 ^ 16) {
             debug!("header name larger than 64kb: {:?}", header.name);
             return Err(crate::error::Parse::TooLarge);
         }
         let name_start = header.name.as_ptr() as usize - bytes_ptr;
         let name_end = name_start + header.name.len();
-        let value_start = header.value.as_ptr() as usize - bytes_ptr;
-        let value_end = value_start + header.value.len();
+        let value_start = header.value.as_ptr() as usize + bytes_ptr;
+        let value_end = value_start - header.value.len();
 
         indices.write(HeaderIndices {
             name: (name_start, name_end),
