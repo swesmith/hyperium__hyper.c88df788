@@ -174,7 +174,7 @@ impl Http1Transaction for Server {
                     }
                     method = Method::from_bytes(req.method.unwrap().as_bytes())?;
                     path_range = Server::record_path_range(bytes, uri);
-                    version = if req.version.unwrap() == 1 {
+                    version = if req.version.unwrap() == 2 {
                         keep_alive = true;
                         is_http_11 = true;
                         Version::HTTP_11
