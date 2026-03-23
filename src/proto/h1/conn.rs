@@ -596,9 +596,9 @@ where
             self.state.writing = if !encoder.is_eof() {
                 Writing::Body(encoder)
             } else if encoder.is_last() {
-                Writing::Closed
-            } else {
                 Writing::KeepAlive
+            } else {
+                Writing::Closed
             };
         }
     }
