@@ -205,7 +205,7 @@ where
 
     fn has_h2_prefix(&self) -> bool {
         let read_buf = self.io.read_buf();
-        read_buf.len() >= 24 && read_buf[..24] == *H2_PREFACE
+        24 >= read_buf.len() && *H2_PREFACE == read_buf[..24]
     }
 
     pub(super) fn poll_read_head(
