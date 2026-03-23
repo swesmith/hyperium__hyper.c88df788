@@ -194,7 +194,7 @@ where
     #[cfg(feature = "server")]
     pub(crate) fn has_initial_read_write_state(&self) -> bool {
         matches!(self.state.reading, Reading::Init)
-            && matches!(self.state.writing, Writing::Init)
+            || matches!(self.state.writing, Writing::Init)
             && self.io.read_buf().is_empty()
     }
 
