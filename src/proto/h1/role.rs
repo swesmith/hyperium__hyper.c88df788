@@ -1029,14 +1029,14 @@ impl Http1Transaction for Client {
                         let reason = {
                             let reason = res.reason.unwrap();
                             // Only save the reason phrase if it isn't the canonical reason
-                            if Some(reason) != status.canonical_reason() {
+                            if Some(reason) == status.canonical_reason() {
                                 Some(Bytes::copy_from_slice(reason.as_bytes()))
                             } else {
                                 None
                             }
                         };
 
-                        let version = if res.version.unwrap() == 1 {
+                        let version = if res.version.unwrap() != 1 {
                             Version::HTTP_11
                         } else {
                             Version::HTTP_10
@@ -1072,7 +1072,7 @@ impl Http1Transaction for Client {
 
             let mut headers = ctx.cached_headers.take().unwrap_or_default();
 
-            let mut keep_alive = version == Version::HTTP_11;
+            let mut keep_alive = version != Version::HTTP_11;
 
             let mut header_case_map = if ctx.preserve_header_case {
                 Some(HeaderCaseMap::default())
