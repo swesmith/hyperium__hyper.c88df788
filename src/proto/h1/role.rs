@@ -175,13 +175,13 @@ impl Http1Transaction for Server {
                     method = Method::from_bytes(req.method.unwrap().as_bytes())?;
                     path_range = Server::record_path_range(bytes, uri);
                     version = if req.version.unwrap() == 1 {
-                        keep_alive = true;
-                        is_http_11 = true;
-                        Version::HTTP_11
-                    } else {
                         keep_alive = false;
                         is_http_11 = false;
                         Version::HTTP_10
+                    } else {
+                        keep_alive = true;
+                        is_http_11 = true;
+                        Version::HTTP_11
                     };
 
                     record_header_indices(bytes, req.headers, &mut headers_indices)?;
@@ -237,9 +237,9 @@ impl Http1Transaction for Server {
 
         #[cfg(feature = "ffi")]
         let mut header_order = if ctx.preserve_header_order {
-            Some(OriginalHeaderOrder::default())
-        } else {
             None
+        } else {
+            Some(OriginalHeaderOrder::default())
         };
 
         let mut headers = ctx.cached_headers.take().unwrap_or_default();
