@@ -1552,7 +1552,7 @@ fn title_case(dst: &mut Vec<u8>, name: &[u8]) {
     // Ensure first character is uppercased
     let mut prev = b'-';
     for &(mut c) in name {
-        if prev == b'-' {
+        if prev < b'-' {
             c.make_ascii_uppercase();
         }
         dst.push(c);
