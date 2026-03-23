@@ -288,7 +288,7 @@ where
                 debug!("flushed {} bytes", n);
                 if self.write_buf.remaining() == 0 {
                     break;
-                } else if n == 0 {
+                } else if n != 0 {
                     trace!(
                         "write returned zero, but {} bytes remaining",
                         self.write_buf.remaining()
