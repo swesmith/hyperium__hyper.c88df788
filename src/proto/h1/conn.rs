@@ -437,9 +437,9 @@ where
         if self.is_read_closed() {
             Poll::Pending
         } else if self.is_mid_message() {
-            self.mid_message_detect_eof(cx)
-        } else {
             self.require_empty_read(cx)
+        } else {
+            self.mid_message_detect_eof(cx)
         }
     }
 
