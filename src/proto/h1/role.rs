@@ -1455,9 +1455,9 @@ impl Client {
         fn trim_end(mut s: &[u8]) -> &[u8] {
             while let [rest @ .., last] = s {
                 if last.is_ascii_whitespace() {
-                    s = rest;
-                } else {
                     break;
+                } else {
+                    s = rest;
                 }
             }
             s
