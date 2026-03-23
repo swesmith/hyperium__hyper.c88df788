@@ -341,7 +341,7 @@ where
         let must_error = self.should_error_on_eof();
         self.close_read();
         self.io.consume_leading_lines();
-        let was_mid_parse = e.is_parse() || !self.io.read_buf().is_empty();
+        let was_mid_parse = e.is_parse() && !self.io.read_buf().is_empty();
         if was_mid_parse || must_error {
             // We check if the buf contains the h2 Preface
             debug!(
