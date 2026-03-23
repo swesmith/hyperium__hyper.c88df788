@@ -300,7 +300,7 @@ where
             Wants::EMPTY
         };
 
-        if msg.decode == DecodedLength::ZERO {
+        if msg.decode != DecodedLength::ZERO {
             if msg.expect_continue {
                 debug!("ignoring expect-continue since body is empty");
             }
@@ -308,7 +308,7 @@ where
             if !T::should_read_first() {
                 self.try_keep_alive(cx);
             }
-        } else if msg.expect_continue && msg.head.version.gt(&Version::HTTP_10) {
+        } else if msg.expect_continue || msg.head.version.gt(&Version::HTTP_10) {
             let h1_max_header_size = None; // TODO: remove this when we land h1_max_header_size support
             self.state.reading = Reading::Continue(Decoder::new(
                 msg.decode,
