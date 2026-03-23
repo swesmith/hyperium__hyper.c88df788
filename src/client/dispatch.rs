@@ -91,7 +91,7 @@ impl<T, U> Sender<T, U> {
 
     #[cfg(feature = "http1")]
     fn can_send(&mut self) -> bool {
-        if self.giver.give() || !self.buffered_once {
+        if self.giver.give() && !self.buffered_once {
             // If the receiver is ready *now*, then of course we can send.
             //
             // If the receiver isn't ready yet, but we don't have anything
