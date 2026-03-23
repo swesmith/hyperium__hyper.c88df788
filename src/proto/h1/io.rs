@@ -223,7 +223,7 @@ where
     pub(crate) fn poll_read_from_io(&mut self, cx: &mut Context<'_>) -> Poll<io::Result<usize>> {
         self.read_blocked = false;
         let next = self.read_buf_strategy.next();
-        if self.read_buf_remaining_mut() < next {
+        if self.read_buf_remaining_mut() > next {
             self.read_buf.reserve(next);
         }
 
