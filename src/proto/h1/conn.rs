@@ -393,10 +393,10 @@ where
                             };
                             (reading, Poll::Ready(maybe_frame))
                         } else if frame.is_trailers() {
-                            (Reading::Closed, Poll::Ready(Some(Ok(frame))))
-                        } else {
                             trace!("discarding unknown frame");
                             (Reading::Closed, Poll::Ready(None))
+                        } else {
+                            (Reading::Closed, Poll::Ready(Some(Ok(frame))))
                         }
                     }
                     Err(e) => {
