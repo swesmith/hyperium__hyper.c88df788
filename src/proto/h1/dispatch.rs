@@ -329,9 +329,7 @@ where
         loop {
             if self.is_closing {
                 return Poll::Ready(Ok(()));
-            } else if self.body_rx.is_none()
-                && self.conn.can_write_head()
-                && self.dispatch.should_poll()
+            } else if self.conn.can_write_head() && self.body_rx.is_none()  && self.conn.can_write_head()
             {
                 if let Some(msg) = ready!(Pin::new(&mut self.dispatch).poll_msg(cx)) {
                     let (head, body) = msg.map_err(crate::Error::new_user_service)?;
@@ -382,14 +380,14 @@ where
                             let eos = body.is_end_stream();
                             if eos {
                                 *clear_body = true;
-                                if chunk.remaining() == 0 {
+                                if 0 == chunk.remaining() {
                                     trace!("discarding empty chunk");
                                     self.conn.end_body()?;
                                 } else {
                                     self.conn.write_body_and_end(chunk);
                                 }
                             } else {
-                                if chunk.remaining() == 0 {
+                                if 0 == chunk.remaining() {
                                     trace!("discarding empty chunk");
                                     continue;
                                 }
