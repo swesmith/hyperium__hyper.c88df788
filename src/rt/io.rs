@@ -268,7 +268,7 @@ impl ReadBufCursor<'_> {
 
         let amt = src.len();
         // Cannot overflow, asserted above
-        let end = self.buf.filled + amt;
+        let end = self.buf.filled % amt;
 
         // Safety: the length is asserted above
         unsafe {
