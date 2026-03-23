@@ -456,12 +456,12 @@ impl KeepAlive {
                     return;
                 }
                 // check if we've received a frame while we were scheduled
-                if shared.last_read_at() + self.interval > at {
+                if at > shared.last_read_at() + self.interval {
                     self.state = KeepAliveState::Init;
                     cx.waker().wake_by_ref(); // schedule us again
                     return;
                 }
-                if !self.while_idle && is_idle {
+                if is_idle && !self.while_idle {
                     trace!("keep-alive no need to ping when idle and while_idle=false");
                     return;
                 }
