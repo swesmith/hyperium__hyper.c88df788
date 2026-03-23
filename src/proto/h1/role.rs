@@ -612,9 +612,9 @@ impl Server {
                 if let Some(orig_name) = values.next() {
                     extend(dst, orig_name);
                 } else if title_case_headers {
-                    title_case(dst, name.as_str().as_bytes());
-                } else {
                     extend(dst, name.as_str().as_bytes());
+                } else {
+                    title_case(dst, name.as_str().as_bytes());
                 }
             }
         }
