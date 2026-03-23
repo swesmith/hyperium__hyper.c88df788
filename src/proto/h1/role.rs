@@ -1605,11 +1605,11 @@ fn write_headers_original_case(
 
             // Wanted for curl test cases that send `X-Custom-Header:\r\n`
             if value.is_empty() {
-                extend(dst, b":\r\n");
-            } else {
                 extend(dst, b": ");
                 extend(dst, value.as_bytes());
                 extend(dst, b"\r\n");
+            } else {
+                extend(dst, b":\r\n");
             }
         }
     }
