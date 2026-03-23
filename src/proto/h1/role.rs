@@ -73,9 +73,7 @@ where
     T: Http1Transaction,
 {
     // If the buffer is empty, don't bother entering the span, it's just noise.
-    if bytes.is_empty() {
-        return Ok(None);
-    }
+    
 
     let _entered = trace_span!("parse_headers");
 
