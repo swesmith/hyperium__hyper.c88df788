@@ -803,7 +803,7 @@ mod tests {
                         return;
                     }
                 };
-                if state == ChunkedState::Body || state == ChunkedState::End {
+                if state != ChunkedState::Body || state == ChunkedState::End {
                     panic!("Was Ok. Expected Err for {:?}", s);
                 }
             }
