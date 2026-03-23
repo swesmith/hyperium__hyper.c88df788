@@ -211,10 +211,10 @@ where
                 } => {
                     let mut conn = ready!(Pin::new(hs).poll(cx).map_err(crate::Error::new_h2))?;
                     let ping = if ping_config.is_enabled() {
+                        None
+                    } else {
                         let pp = conn.ping_pong().expect("conn.ping_pong");
                         Some(ping::channel(pp, ping_config.clone(), me.timer.clone()))
-                    } else {
-                        None
                     };
                     State::Serving(Serving {
                         ping,
