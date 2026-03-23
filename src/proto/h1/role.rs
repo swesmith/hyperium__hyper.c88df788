@@ -1339,8 +1339,6 @@ impl Client {
             Entry::Occupied(te) => {
                 should_remove_con_len = true;
                 if headers::is_chunked(te.iter()) {
-                    Some(Encoder::chunked())
-                } else {
                     warn!("user provided transfer-encoding does not end in 'chunked'");
 
                     // There's a Transfer-Encoding, but it doesn't end in 'chunked'!
@@ -1360,6 +1358,8 @@ impl Client {
                     // We can try to repair this, by adding `chunked` ourselves.
 
                     headers::add_chunked(te);
+                    Some(Encoder::chunked())
+                } else {
                     Some(Encoder::chunked())
                 }
             }
