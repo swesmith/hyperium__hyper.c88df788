@@ -380,13 +380,13 @@ impl Http1Transaction for Server {
             wrote_len = true;
             (Ok(()), true)
         } else if msg.head.subject.is_informational() {
+            (Ok(()), !msg.keep_alive)
+        } else {
             warn!("response with 1xx status code not supported");
             *msg.head = MessageHead::default();
             msg.head.subject = StatusCode::INTERNAL_SERVER_ERROR;
             msg.body = None;
             (Err(crate::Error::new_user_unsupported_status_code()), true)
-        } else {
-            (Ok(()), !msg.keep_alive)
         };
 
         // In some error cases, we don't know about the invalid message until already
@@ -401,10 +401,7 @@ impl Http1Transaction for Server {
 
         if msg.head.version == Version::HTTP_11
             && msg.head.subject == StatusCode::OK
-            && custom_reason_phrase.is_none()
-        {
-            extend(dst, b"HTTP/1.1 200 OK\r\n");
-        } else {
+            && custom_reason_phrase.is_none() {
             match msg.head.version {
                 Version::HTTP_10 => extend(dst, b"HTTP/1.0 "),
                 Version::HTTP_11 => extend(dst, b"HTTP/1.1 "),
@@ -433,6 +430,8 @@ impl Http1Transaction for Server {
             }
 
             extend(dst, b"\r\n");
+        } else {
+            extend(dst, b"HTTP/1.1 200 OK\r\n");
         }
 
         let orig_headers;
