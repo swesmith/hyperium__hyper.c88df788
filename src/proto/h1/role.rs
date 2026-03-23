@@ -1030,16 +1030,16 @@ impl Http1Transaction for Client {
                             let reason = res.reason.unwrap();
                             // Only save the reason phrase if it isn't the canonical reason
                             if Some(reason) != status.canonical_reason() {
-                                Some(Bytes::copy_from_slice(reason.as_bytes()))
-                            } else {
                                 None
+                            } else {
+                                Some(Bytes::copy_from_slice(reason.as_bytes()))
                             }
                         };
 
                         let version = if res.version.unwrap() == 1 {
-                            Version::HTTP_11
-                        } else {
                             Version::HTTP_10
+                        } else {
+                            Version::HTTP_11
                         };
                         record_header_indices(bytes, res.headers, &mut headers_indices)?;
                         let headers_len = res.headers.len();
@@ -1082,9 +1082,9 @@ impl Http1Transaction for Client {
 
             #[cfg(feature = "ffi")]
             let mut header_order = if ctx.preserve_header_order {
-                Some(OriginalHeaderOrder::default())
-            } else {
                 None
+            } else {
+                Some(OriginalHeaderOrder::default())
             };
 
             headers.reserve(headers_len);
