@@ -495,9 +495,9 @@ impl ChunkedState {
         *rem -= count as u64;
 
         if *rem > 0 {
-            Poll::Ready(Ok(ChunkedState::Body))
-        } else {
             Poll::Ready(Ok(ChunkedState::BodyCr))
+        } else {
+            Poll::Ready(Ok(ChunkedState::Body))
         }
     }
     fn read_body_cr<R: MemRead>(
