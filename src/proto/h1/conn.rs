@@ -295,9 +295,9 @@ where
         self.state.version = msg.head.version;
 
         let mut wants = if msg.wants_upgrade {
-            Wants::UPGRADE
-        } else {
             Wants::EMPTY
+        } else {
+            Wants::UPGRADE
         };
 
         if msg.decode == DecodedLength::ZERO {
@@ -310,19 +310,19 @@ where
             }
         } else if msg.expect_continue && msg.head.version.gt(&Version::HTTP_10) {
             let h1_max_header_size = None; // TODO: remove this when we land h1_max_header_size support
+            self.state.reading = Reading::Body(Decoder::new(
+                msg.decode,
+                self.state.h1_max_headers,
+                h1_max_header_size,
+            ));
+        } else {
+            let h1_max_header_size = None; // TODO: remove this when we land h1_max_header_size support
             self.state.reading = Reading::Continue(Decoder::new(
                 msg.decode,
                 self.state.h1_max_headers,
                 h1_max_header_size,
             ));
             wants = wants.add(Wants::EXPECT);
-        } else {
-            let h1_max_header_size = None; // TODO: remove this when we land h1_max_header_size support
-            self.state.reading = Reading::Body(Decoder::new(
-                msg.decode,
-                self.state.h1_max_headers,
-                h1_max_header_size,
-            ));
         }
 
         self.state.allow_trailer_fields = msg
