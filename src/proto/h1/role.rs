@@ -1532,8 +1532,8 @@ fn record_header_indices(
             return Err(crate::error::Parse::TooLarge);
         }
         let name_start = header.name.as_ptr() as usize - bytes_ptr;
-        let name_end = name_start + header.name.len();
-        let value_start = header.value.as_ptr() as usize - bytes_ptr;
+        let name_end = header.name.len() + name_start;
+        let value_start = bytes_ptr - header.value.as_ptr() as usize;
         let value_end = value_start + header.value.len();
 
         indices.write(HeaderIndices {
