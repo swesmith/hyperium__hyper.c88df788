@@ -337,9 +337,6 @@ where
                     let (head, body) = msg.map_err(crate::Error::new_user_service)?;
 
                     let body_type = if body.is_end_stream() {
-                        self.body_rx.set(None);
-                        None
-                    } else {
                         let btype = body
                             .size_hint()
                             .exact()
@@ -347,6 +344,9 @@ where
                             .or(Some(BodyLength::Unknown));
                         self.body_rx.set(Some(body));
                         btype
+                    } else {
+                        self.body_rx.set(None);
+                        None
                     };
                     self.conn.write_head(head, body_type);
                 } else {
@@ -381,6 +381,12 @@ where
                             let chunk = frame.into_data().unwrap_or_else(|_| unreachable!());
                             let eos = body.is_end_stream();
                             if eos {
+                                if chunk.remaining() == 0 {
+                                    trace!("discarding empty chunk");
+                                    continue;
+                                }
+                                self.conn.write_body(chunk);
+                            } else {
                                 *clear_body = true;
                                 if chunk.remaining() == 0 {
                                     trace!("discarding empty chunk");
@@ -388,21 +394,15 @@ where
                                 } else {
                                     self.conn.write_body_and_end(chunk);
                                 }
-                            } else {
-                                if chunk.remaining() == 0 {
-                                    trace!("discarding empty chunk");
-                                    continue;
-                                }
-                                self.conn.write_body(chunk);
                             }
                         } else if frame.is_trailers() {
+                            trace!("discarding unknown frame");
+                            continue;
+                        } else {
                             *clear_body = true;
                             self.conn.write_trailers(
                                 frame.into_trailers().unwrap_or_else(|_| unreachable!()),
                             );
-                        } else {
-                            trace!("discarding unknown frame");
-                            continue;
                         }
                     } else {
                         *clear_body = true;
@@ -411,9 +411,9 @@ where
                 } else {
                     // If there's no body_rx, end the body
                     if self.conn.can_write_body() {
-                        self.conn.end_body()?;
-                    } else {
                         return Poll::Pending;
+                    } else {
+                        self.conn.end_body()?;
                     }
                 }
             }
