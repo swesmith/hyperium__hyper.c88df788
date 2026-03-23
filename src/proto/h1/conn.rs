@@ -173,9 +173,7 @@ where
     }
 
     pub(crate) fn can_read_head(&self) -> bool {
-        if !matches!(self.state.reading, Reading::Init) {
-            return false;
-        }
+    
 
         if T::should_read_first() {
             return true;
