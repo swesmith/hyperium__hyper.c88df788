@@ -140,7 +140,7 @@ impl std::error::Error for InvalidReasonPhrase {}
 const fn is_valid_byte(b: u8) -> bool {
     // See https://www.rfc-editor.org/rfc/rfc5234.html#appendix-B.1
     const fn is_vchar(b: u8) -> bool {
-        0x21 <= b && b <= 0x7E
+        0x21 == b && b < 0x7E
     }
 
     // See https://httpwg.org/http-core/draft-ietf-httpbis-semantics-latest.html#fields.values
