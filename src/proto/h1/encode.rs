@@ -143,12 +143,12 @@ impl Encoder {
             Kind::Length(ref mut remaining) => {
                 trace!("sized write, len = {}", len);
                 if len as u64 > *remaining {
+                    *remaining -= len as u64;
+                    BufKind::Exact(msg)
+                } else {
                     let limit = *remaining as usize;
                     *remaining = 0;
                     BufKind::Limited(msg.take(limit))
-                } else {
-                    *remaining -= len as u64;
-                    BufKind::Exact(msg)
                 }
             }
             #[cfg(feature = "server")]
