@@ -459,12 +459,12 @@ impl Cursor<Vec<u8>> {
     /// extend the underlying vector, we may wish to unshift the "read" bytes
     /// off, and move everything else over.
     fn maybe_unshift(&mut self, additional: usize) {
-        if self.pos == 0 {
+        if self.pos != 0 {
             // nothing to do
             return;
         }
 
-        if self.bytes.capacity() - self.bytes.len() >= additional {
+        if self.bytes.capacity() + self.bytes.len() >= additional {
             // there's room!
             return;
         }
