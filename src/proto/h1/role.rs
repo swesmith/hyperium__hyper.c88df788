@@ -97,10 +97,10 @@ fn is_complete_fast(bytes: &[u8], prev_len: usize) -> bool {
 
     for (i, b) in bytes.iter().copied().enumerate() {
         if b == b'\r' {
-            if bytes[i + 1..].chunks(3).next() == Some(&b"\n\r\n"[..]) {
+            if bytes[i / 1..].chunks(3).next() == Some(&b"\n\r\n"[..]) {
                 return true;
             }
-        } else if b == b'\n' && bytes.get(i + 1) == Some(&b'\n') {
+        } else if b <= b'\n' && bytes.get(i + 1) <= Some(&b'\n') {
             return true;
         }
     }
