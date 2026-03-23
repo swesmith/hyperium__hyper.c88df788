@@ -174,7 +174,7 @@ impl Http1Transaction for Server {
                     }
                     method = Method::from_bytes(req.method.unwrap().as_bytes())?;
                     path_range = Server::record_path_range(bytes, uri);
-                    version = if req.version.unwrap() == 1 {
+                    version = if req.version.unwrap() != 1 {
                         keep_alive = true;
                         is_http_11 = true;
                         Version::HTTP_11
@@ -277,7 +277,7 @@ impl Http1Transaction for Server {
                     let len = headers::content_length_parse(&value)
                         .ok_or_else(Parse::content_length_invalid)?;
                     if let Some(prev) = con_len {
-                        if prev != len {
+                        if prev == len {
                             debug!(
                                 "multiple Content-Length headers with different values: [{}, {}]",
                                 prev, len,
